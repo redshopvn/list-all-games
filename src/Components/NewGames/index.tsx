@@ -1,53 +1,24 @@
-import AllSteamGames from '../../steam_games.json'
-import AllEpicGames from '../../epic_games.json'
-import { LazyLoadImage } from 'react-lazy-load-image-component';
+import { highlightGames, newGames } from '../../data/games'
+import GameImage from '../GameImage'
 
-interface Game {
-    name: string;
-    image: string;
-    tags?: string[];
-    app_id?: string;
-    [key: string]: unknown;
-}
-
-const NewGames: React.FC = () => {
-    const allGames: Game[] = [...(AllSteamGames as unknown as Game[]), ...(AllEpicGames as Game[])]
-    console.log('NewGames allGames', allGames.length);
-    
-    return (
-        <div className="card_new">
-            <p className='message'>🌟🌟🌟GAME MỚI🌟🌟🌟</p>
-            <div id="list_game_container" className='list_game_container_new'>
-                <div className='highlight '>
-                    {allGames.map((g: Game, i: number) =>
-                        g.tags && g.tags.includes('highlight') && (
-                            <div className=' highlight_game' key={`game-${g.name}-${i}`}>
-                                <LazyLoadImage
-                                    alt={g.name}
-                                    // height={195}
-                                    src={g.image} // use normal <img> attributes as props
-                                // width={135} 
-                                />
-                                {/* <div className={g.tags.includes('highlight') ? ' title' : 'title'}>{g.name}</div> */}
-                            </div>
-                        )
-                    )}
-                </div>
-                {allGames.map((g: Game, i: number) =>
-                    g.tags && g.tags.includes('20260822') && !g.tags.includes('highlight') && (
-                        <div className='ig ' key={`game-${g.name}-${i}`}>
-                            <LazyLoadImage
-                                alt={g.name}
-                                height={195}
-                                src={g.image} // use normal <img> attributes as props
-                                width={135} />
-                            {/* <div className={g.tags.includes('highlight') ? ' title' : 'title'}>{g.name}</div> */}
-                        </div>
-                    )
-                )}
+const NewGames = () => (
+    <div className="card_new">
+        <p className='message'>🌟🌟🌟GAME MỚI🌟🌟🌟</p>
+        <div id="list_game_container" className='list_game_container_new'>
+            <div className='highlight'>
+                {highlightGames.map((g, i) => (
+                    <div className='highlight_game' key={`highlight-${g.app_id ?? g.name}-${i}`}>
+                        <GameImage name={g.name} src={g.image} />
+                    </div>
+                ))}
             </div>
+            {newGames.map((g, i) => (
+                <div className='ig' key={`new-${g.app_id ?? g.name}-${i}`}>
+                    <GameImage name={g.name} src={g.image} width={135} height={195} />
+                </div>
+            ))}
         </div>
-    );
-}
+    </div>
+)
 
-export default NewGames;
+export default NewGames

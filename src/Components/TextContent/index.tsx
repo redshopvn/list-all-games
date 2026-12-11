@@ -1,9 +1,25 @@
 import type { LanguageCode } from '../../App'
+import siteConfig from '../../siteConfig.json'
+
+const redshopUrl = 'https://redshop.vn/'
+
+// Thay chữ "REDshop.vn" trong đoạn văn bằng link thương hiệu (RED màu đỏ)
+const withBrandLinks = (paragraph: string) =>
+    paragraph.split('REDshop.vn').map((part, index, arr) => (
+        <span key={index}>
+            {part}
+            {index < arr.length - 1 ? (
+                <a href={redshopUrl} target="_blank" rel="noreferrer" className="redshop_brand_link">
+                    <span className="redshop_red">RED</span>shop.vn
+                </a>
+            ) : null}
+        </span>
+    ))
 
 const TextContent = ({ count, lang }: { count: number; lang: LanguageCode }) => {
-    const year = new Date().getFullYear().toString();
-    const date = new Date().getDate().toString();
-    const month = new Date().getMonth().toString();
+    // Ngày cập nhật lấy từ siteConfig.json (trước đây hiển thị ngày hôm nay nên luôn "mới")
+    const [year, monthStr, date] = siteConfig.lastUpdated.split('-').map((v) => String(Number(v)))
+    const month = String(Number(monthStr) - 1)
 
     const translations: Record<LanguageCode, {
         total: string
@@ -141,46 +157,11 @@ const TextContent = ({ count, lang }: { count: number; lang: LanguageCode }) => 
 
     const text = translations[lang] ?? translations.vi
 
-    const redshopUrl = 'https://redshop.vn/'
-
     return <div className="para">
         <p id="totalgame" className="totalgame">{text.total} <span id="lastupdate">{text.updated}</span></p>
-        <p>
-            {text.paragraph1.split('REDshop.vn').map((part, index, arr) => (
-                <span key={index}>
-                    {part}
-                    {index < arr.length - 1 ? (
-                        <a href={redshopUrl} target="_blank" rel="noreferrer" className="redshop_brand_link">
-                            <span className="redshop_red">RED</span>shop.vn
-                        </a>
-                    ) : null}
-                </span>
-            ))}
-        </p>
-        <p>
-            {text.paragraph2.split('REDshop.vn').map((part, index, arr) => (
-                <span key={index}>
-                    {part}
-                    {index < arr.length - 1 ? (
-                        <a href={redshopUrl} target="_blank" rel="noreferrer" className="redshop_brand_link">
-                            <span className="redshop_red">RED</span>shop.vn
-                        </a>
-                    ) : null}
-                </span>
-            ))}
-        </p>
-        <p>
-            {text.paragraph3.split('REDshop.vn').map((part, index, arr) => (
-                <span key={index}>
-                    {part}
-                    {index < arr.length - 1 ? (
-                        <a href={redshopUrl} target="_blank" rel="noreferrer" className="redshop_brand_link">
-                            <span className="redshop_red">RED</span>shop.vn
-                        </a>
-                    ) : null}
-                </span>
-            ))}
-        </p>
+        <p>{withBrandLinks(text.paragraph1)}</p>
+        <p>{withBrandLinks(text.paragraph2)}</p>
+        <p>{withBrandLinks(text.paragraph3)}</p>
         <p>
             <span className="info">{text.fanpage} </span><a target="_blank" rel="noreferrer" href="https://www.facebook.com/REDshopVNSteamDeck">fb.com/REDshopVNSteamDeck</a>
             <br />

@@ -5,6 +5,7 @@ import FindGames from './Components/FindGames'
 import Header from './Components/Header'
 import NewGames from './Components/NewGames'
 import TextContent from './Components/TextContent'
+import siteConfig from './siteConfig.json'
 
 export type LanguageCode = 'vi' | 'en' | 'fr' | 'de' | 'ua' | 'ru' | 'es' | 'it' | 'zh' | 'ko' | 'ja'
 
@@ -183,7 +184,7 @@ function App() {
           </button>
         ))}
       </div>
-      <TextContent count={2784} lang={lang} />
+      <TextContent count={siteConfig.totalGames} lang={lang} />
       <FindGames lang={lang} />
       <NewGames />
       <AllGames />

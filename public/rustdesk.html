@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/favicon.png" />
+  <title>RustDesk &amp; SteamOS – Lệnh hay dùng | REDshop.vn</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --card: #1f1f1f;
+      --line: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #9a9a9a;
+      --red: #e2231a;
+      --green: #2fa84f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h1 .red { color: var(--red); }
+    .sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2 { font-size: 16px; margin: 0 0 12px; }
+
+    .note { color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
+
+    .block {
+      border: 1px dashed #3a3a3a;
+      border-radius: 10px;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    .block_head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row:last-child { border-bottom: none; }
+
+    .row code {
+      flex: 1;
+      font-family: ui-monospace, Consolas, "Courier New", monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      padding-top: 3px;
+    }
+
+    .row .hint { display: block; color: var(--muted); font-family: system-ui, sans-serif; font-size: 12px; }
+
+    button.copy {
+      flex: none;
+      min-width: 64px;
+      padding: 4px 10px;
+      border: 1px solid #444;
+      border-radius: 6px;
+      background: #2b2b2b;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button.copy:hover { border-color: var(--red); }
+    button.copy.all { background: var(--red); border-color: var(--red); color: #fff; }
+    button.copy.done { background: var(--green); border-color: var(--green); color: #fff; }
+
+    a { color: #6cb6ff; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1><span class="red">RED</span>shop.vn – RustDesk &amp; SteamOS</h1>
+    <p class="sub">Bấm nút <b>Copy</b> ở đầu dòng để copy từng dòng, hoặc <b>Copy cả khối</b> cho các đoạn nhiều dòng.</p>
+    <div id="app"></div>
+    <noscript>Trang cần bật JavaScript để hiển thị.</noscript>
+  </main>
+
+  <script>
+    // Nội dung trang. Mỗi phần: tiêu đề + danh sách mục.
+    //   { line: '...', hint: '...' }          -> 1 dòng có nút copy (hint là ghi chú, không bị copy)
+    //   { note: '...' }                       -> ghi chú
+    //   { link: 'https://...' }               -> link + nút copy
+    //   { block: 'Tên khối', lines: [...] }   -> đoạn nhiều dòng: mỗi dòng có nút copy + nút copy cả khối
+    const SECTIONS = [
+      {
+        title: 'RustDesk',
+        items: [
+          { line: 'rustdesk.hungbm.com' },
+          { line: 'oF3ilMqnsAfHRr6vNZVec1WDwSyUFpHejkBmBLpA3tg=' },
+          { line: 'passwd' },
+          { line: '1' },
+          { line: '12345678a@' },
+        ],
+      },
+      {
+        title: 'SteamOS chroot',
+        items: [
+          { line: 'sudo steamos-chroot --disk /dev/nvme0n1 --partset A --no-overlay' },
+          {
+            block: 'Repair device (3 dòng)',
+            lines: [
+              { line: 'sudo ~/tools/repair_device.sh chroot' },
+              { line: 'rm -f /var/lib/overlays/etc/upper/passwd' },
+              { line: 'rm -f /var/lib/overlays/etc/upper/shadow' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'DNS over TLS (Cloudflare)',
+        items: [
+          { note: 'Sửa file:' },
+          { line: '/etc/systemd/resolved.conf' },
+          {
+            block: 'Nội dung thêm vào resolved.conf (2 dòng)',
+            lines: [
+              { line: 'DNS=1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com 2606:4700:4700::1001#cloudflare-dns.com' },
+              { line: 'DNSOverTLS=yes' },
+            ],
+          },
+          { note: 'Sau đó khởi động lại dịch vụ:' },
+          { line: 'sudo systemctl restart systemd-resolved' },
+        ],
+      },
+      {
+        title: 'Lutris',
+        items: [
+          { line: 'flatpak install flathub-beta net.lutris.Lutris' },
+        ],
+      },
+      {
+        title: 'Sửa Flatpak',
+        items: [
+          { line: 'sudo flatpak repair' },
+          { line: 'flatpak update --user --appstream' },
+          {
+            block: 'Xoá và thêm lại repo Flathub (7 lệnh)',
+            lines: [
+              { line: 'flatpak remotes', hint: 'liệt kê các repo flatpak' },
+              { line: 'sudo flatpak remote-delete flathub', hint: 'xoá repo flathub' },
+              { line: 'sudo flatpak remote-delete flathub-beta', hint: 'xoá repo flathub-beta' },
+              { line: 'flatpak remotes', hint: 'lúc này danh sách phải trống' },
+              { line: 'sudo flatpak remote-add flathub https://flathub.org/repo/flathub.flatpakrepo', hint: 'thêm lại repo flathub' },
+              { line: 'sudo flatpak remote-add flathub-beta https://flathub.org/beta-repo/flathub-beta.flatpakrepo', hint: 'thêm lại repo flathub-beta' },
+              { line: 'flatpak remotes', hint: 'giờ sẽ hiện 2 repo vừa thêm' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Dual boot Windows',
+        items: [
+          { note: 'Trên Windows:' },
+          { line: 'bcdedit.exe -set {globalsettings} highestmode on' },
+          { note: 'Hướng dẫn rEFInd:' },
+          { link: 'https://github.com/ryanrudolfoba/SteamDeck-rEFInd-dualboot' },
+          {
+            block: 'Trên SteamOS – cài rEFInd (5 lệnh)',
+            lines: [
+              { line: 'cd ~/' },
+              { line: 'git clone https://github.com/ryanrudolfoba/SteamDeck-rEFInd-dualboot' },
+              { line: 'cd ~/SteamDeck-rEFInd-dualboot' },
+              { line: 'chmod +x install-rEFInd.sh' },
+              { line: './install-rEFInd.sh' },
+            ],
+          },
+        ],
+      },
+    ]
+
+    // Copy vào clipboard; có phương án dự phòng khi trang không chạy qua HTTPS
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text)
+          return true
+        } catch (e) { /* thử cách dự phòng bên dưới */ }
+      }
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.setAttribute('readonly', '')
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      let ok = false
+      try { ok = document.execCommand('copy') } catch (e) { ok = false }
+      ta.remove()
+      return ok
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag)
+      if (className) node.className = className
+      if (text !== undefined) node.textContent = text
+      return node
+    }
+
+    function copyButton(getText, label, extraClass) {
+      const btn = el('button', 'copy' + (extraClass ? ' ' + extraClass : ''), label)
+      btn.type = 'button'
+      btn.addEventListener('click', async () => {
+        const ok = await copyText(getText())
+        btn.textContent = ok ? 'Đã copy ✓' : 'Lỗi copy'
+        btn.classList.toggle('done', ok)
+        clearTimeout(btn._timer)
+        btn._timer = setTimeout(() => {
+          btn.textContent = label
+          btn.classList.remove('done')
+        }, 1500)
+      })
+      return btn
+    }
+
+    function lineRow(item) {
+      const row = el('div', 'row')
+      row.appendChild(copyButton(() => item.line, 'Copy'))
+      const code = el('code', '', item.line)
+      if (item.hint) code.appendChild(el('span', 'hint', item.hint))
+      row.appendChild(code)
+      return row
+    }
+
+    function linkRow(url) {
+      const row = el('div', 'row')
+      row.appendChild(copyButton(() => url, 'Copy'))
+      const code = el('code')
+      const a = el('a', '', url)
+      a.href = url
+      a.target = '_blank'
+      a.rel = 'noreferrer'
+      code.appendChild(a)
+      row.appendChild(code)
+      return row
+    }
+
+    function render() {
+      const app = document.getElementById('app')
+      for (const section of SECTIONS) {
+        const card = el('section')
+        card.appendChild(el('h2', '', section.title))
+        for (const item of section.items) {
+          if (item.note) {
+            card.appendChild(el('p', 'note', item.note))
+          } else if (item.link) {
+            card.appendChild(linkRow(item.link))
+          } else if (item.block) {
+            const block = el('div', 'block')
+            const head = el('div', 'block_head')
+            head.appendChild(el('span', '', item.block))
+            // Copy cả khối: chỉ copy lệnh, bỏ ghi chú, mỗi lệnh một dòng
+            head.appendChild(copyButton(() => item.lines.map((l) => l.line).join('\n'), 'Copy cả khối', 'all'))
+            block.appendChild(head)
+            item.lines.forEach((l) => block.appendChild(lineRow(l)))
+            card.appendChild(block)
+          } else {
+            card.appendChild(lineRow(item))
+          }
+        }
+        app.appendChild(card)
+      }
+    }
+
+    render()
+  </script>
+</body>
+
+</html>

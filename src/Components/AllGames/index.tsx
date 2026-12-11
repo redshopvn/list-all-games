@@ -1,70 +1,53 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import AllSteamGames from '../../steam_games.json'
-import AllEpicGames from '../../epic_games.json'
-import { LazyLoadImage } from 'react-lazy-load-image-component';
-import ReactPaginate from 'react-paginate';
-import { useState } from 'react';
+import ReactPaginate from 'react-paginate'
+import { useState } from 'react'
+import { allGames } from '../../data/games'
+import GameImage from '../GameImage'
+
+const ITEMS_PER_PAGE = 45
+const PAGE_COUNT = Math.ceil(allGames.length / ITEMS_PER_PAGE)
+
 const AllGames = () => {
-    const allGames = [...AllSteamGames, ...AllEpicGames]
-    const itemsPerPage = 45;
-    const [itemOffset, setItemOffset] = useState(0);
-    const endOffset = itemOffset + itemsPerPage;
-    console.log(`Loading items from ${itemOffset} to ${endOffset}`);
-    const currentItems = allGames.slice(itemOffset, endOffset);
-    const pageCount = Math.ceil(allGames.length / itemsPerPage);
+    const [itemOffset, setItemOffset] = useState(0)
+    const currentItems = allGames.slice(itemOffset, itemOffset + ITEMS_PER_PAGE)
 
-    // Invoke when user click to request another page.
-    const handlePageClick = (event: any) => {
-        const newOffset = (event.selected * itemsPerPage) % allGames.length;
-        
-        setItemOffset(newOffset);
-        const fistElement = document.getElementById("first-game");
-        if (fistElement) {
-            fistElement.scrollIntoView()
-            console.log(
-                `called`
-            );
-        }
-    };
+    const handlePageClick = ({ selected }: { selected: number }) => {
+        setItemOffset(selected * ITEMS_PER_PAGE)
+        document.getElementById('first-game')?.scrollIntoView()
+    }
 
-    return (<div className='main_container'>
-        <div id="list_game_container" className='list_game_container'>
-            <div id='first-game' />
-            {currentItems.map((g: any, i) =>
-                <div className='ig' key={`game-${g.name}-${i}`} >
-                    <LazyLoadImage
-                        alt={g.name}
-                        height={195}
-                        src={g.image} // use normal <img> attributes as props
-                        width={135} />
-                    <div className="title">{g.name}</div>
-                </div>
-            )}
+    return (
+        <div className='main_container'>
+            <div id="list_game_container" className='list_game_container'>
+                <div id='first-game' />
+                {currentItems.map((g, i) => (
+                    <div className='ig' key={`game-${g.app_id ?? g.name}-${itemOffset + i}`}>
+                        <GameImage name={g.name} src={g.image} width={135} height={195} />
+                        <div className="title">{g.name}</div>
+                    </div>
+                ))}
+            </div>
+            <ReactPaginate
+                nextLabel="Tiếp >"
+                onPageChange={handlePageClick}
+                pageRangeDisplayed={3}
+                marginPagesDisplayed={2}
+                pageCount={PAGE_COUNT}
+                previousLabel="< Trước"
+                pageClassName="page-item"
+                pageLinkClassName="page-link"
+                previousClassName="page-item"
+                previousLinkClassName="page-link"
+                nextClassName="page-item"
+                nextLinkClassName="page-link"
+                breakLabel="..."
+                breakClassName="page-item"
+                breakLinkClassName="page-link"
+                containerClassName="pagination"
+                activeClassName="active"
+                renderOnZeroPageCount={null}
+            />
         </div>
-        <ReactPaginate
-            nextLabel="Tiếp >"
-            onPageChange={handlePageClick}
-            pageRangeDisplayed={3}
-            marginPagesDisplayed={2}
-            pageCount={pageCount}
-            previousLabel="< Trước"
-            pageClassName="page-item"
-            pageLinkClassName="page-link"
-            previousClassName="page-item"
-            previousLinkClassName="page-link"
-            nextClassName="page-item"
-            nextLinkClassName="page-link"
-            breakLabel="..."
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination"
-            activeClassName="active"
-            renderOnZeroPageCount={null}
-        />
-    </div>
     )
-
-        ;
 }
 
-export default AllGames;
+export default AllGames
